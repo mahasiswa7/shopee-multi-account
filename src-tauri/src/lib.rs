@@ -815,6 +815,10 @@ async fn set_app_language(
   }
   let english = match language.as_str() {
     "en" => true,
+    // Fork Shopee (BERU): Bahasa Indonesia diterima; sisi native hanya
+    // membedakan Inggris vs bukan-Inggris (bool), dan "id" dipetakan ke
+    // varian Latin/Inggris untuk string UI native-nya.
+    "id" => true,
     "zh-CN" => false,
     _ => return Err("Unsupported app language".to_string()),
   };

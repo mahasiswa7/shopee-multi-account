@@ -1,22 +1,39 @@
 import { english } from "./locales/en";
+import { indonesian, indonesianBackend } from "./locales/id";
 
-export type AppLanguage = "zh-CN" | "en";
+export type AppLanguage = "zh-CN" | "en" | "id";
 
 const LANGUAGE_STORAGE_KEY = "maam_language";
 const translations: Readonly<Record<string, string>> = english;
+const translationsId: Readonly<Record<string, string>> = indonesian;
+const backendExactId: Readonly<Record<string, string>> = indonesianBackend;
+
+function activeTranslations(): Readonly<Record<string, string>> | null {
+  if (language === "en") return translations;
+  if (language === "id") return translationsId;
+  return null;
+}
+
+function titleFor(lang: AppLanguage): string {
+  if (lang === "en") return "叠号 · AI Account Manager";
+  if (lang === "id") return "叠号 · Pengelola Multi Akun";
+  return "叠号";
+}
 
 function loadLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en") return saved;
+    if (saved === "zh-CN" || saved === "en" || saved === "id") return saved;
   } catch {
   }
-  return /^zh(?:-|$)/i.test(navigator.language) ? "zh-CN" : "en";
+  // Fork Shopee (BERU): Bahasa Indonesia adalah bahasa bawaan build ini,
+  // mengesampingkan deteksi bahasa sistem bawaan repo asli.
+  return "id";
 }
 
 let language = loadLanguage();
 document.documentElement.lang = language;
-document.title = language === "en" ? "叠号 · AI Account Manager" : "叠号";
+document.title = titleFor(language);
 
 export function getLanguage(): AppLanguage {
   return language;
@@ -25,7 +42,7 @@ export function getLanguage(): AppLanguage {
 export function setLanguage(next: AppLanguage): void {
   language = next;
   document.documentElement.lang = next;
-  document.title = next === "en" ? "叠号 · AI Account Manager" : "叠号";
+  document.title = titleFor(next);
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
   } catch {
@@ -51,12 +68,14 @@ function interpolate(message: string, values: MessageValue[]): string {
 }
 
 export function t(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? translations[source] : source;
+  const dict = activeTranslations();
+  const message = dict && Object.hasOwn(dict, source) ? dict[source] : source;
   return interpolate(message, values);
 }
 
 export function tHtml(source: string, ...values: MessageValue[]): string {
-  const message = language === "en" && Object.hasOwn(translations, source) ? escapeHtml(translations[source]) : source;
+  const dict = activeTranslations();
+  const message = dict && Object.hasOwn(dict, source) ? escapeHtml(dict[source]) : source;
   return interpolate(message, values);
 }
 
@@ -493,10 +512,26 @@ const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[])
 ];
 
 export function tBackend(source: string): string {
-  if (language !== "en" || !source || !CJK_RE.test(source)) {
+  if (!source || !CJK_RE.test(source)) {
     return source;
   }
   const trimmed = source.trim();
+  if (language === "id") {
+    // Bahasa Indonesia: cocokkan persis ke kamus UI + kamus backend.
+    // Aturan pola (BACKEND_PATTERN_RULES) menghasilkan kalimat Inggris,
+    // jadi untuk "id" string berpola yang tidak cocok persis dibiarkan
+    // apa adanya (sumber Mandarin) — sama seperti perilaku zh-CN.
+    if (Object.hasOwn(translationsId, trimmed)) {
+      return translationsId[trimmed];
+    }
+    if (Object.hasOwn(backendExactId, trimmed)) {
+      return backendExactId[trimmed];
+    }
+    return source;
+  }
+  if (language !== "en") {
+    return source;
+  }
   if (Object.hasOwn(translations, trimmed)) {
     return translations[trimmed];
   }

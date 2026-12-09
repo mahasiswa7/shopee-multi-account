@@ -264,9 +264,10 @@ pub fn sync_custom_providers(records: &[crate::storage::CustomProviderRecord]) {
           allowed.push(clean);
         }
       }
-      if !allowed.iter().any(|h| h == "*") {
-        allowed.push("*".to_string());
-      }
+      // Fork Shopee (BERU): wildcard "*" TIDAK lagi ditambahkan ke
+      // allowed_hosts custom site. Navigasi WebView akun terkunci ke host
+      // entry_url + allowed_hosts yang dinyatakan saja (mis. seller.shopee.sg
+      // + shopee.sg), menutup permukaan redirect/phishing lintas host.
       let short_name = if rec.short_name.trim().is_empty() {
         rec.name.trim().to_string()
       } else {
