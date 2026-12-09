@@ -1255,6 +1255,9 @@ const CUSTOM_SITE_PRESETS: Array<{ name: string; shortName: string; entryUrl: st
   { name: "Shopee SG Web", shortName: "SG Web", entryUrl: "https://shopee.sg/", allowedHosts: "shopee.sg" },
   { name: "Shopee MY Web", shortName: "MY Web", entryUrl: "https://shopee.com.my/", allowedHosts: "shopee.com.my" },
   { name: "Shopee ID Web", shortName: "ID Web", entryUrl: "https://shopee.co.id/", allowedHosts: "shopee.co.id" },
+  { name: "Shopee SG Afiliasi", shortName: "SG Afil", entryUrl: "https://affiliate.shopee.sg/", allowedHosts: "shopee.sg" },
+  { name: "Shopee MY Afiliasi", shortName: "MY Afil", entryUrl: "https://affiliate.shopee.com.my/", allowedHosts: "shopee.com.my" },
+  { name: "Shopee ID Afiliasi", shortName: "ID Afil", entryUrl: "https://affiliate.shopee.co.id/", allowedHosts: "shopee.co.id" },
 ];
 
 function customProviderBadgeColor(providerId: string): string {
